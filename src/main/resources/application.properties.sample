@@ -1,9 +1,0 @@
-# PostgreSQL Database Configuration
-# Copy this file to application.properties and fill in your local values
-
-spring.datasource.url=jdbc:postgresql://localhost:5433/todo_db
-spring.datasource.username=postgres
-spring.datasource.password=YOUR_PASSWORD_HERE
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
