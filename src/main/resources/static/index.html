@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart To-Do</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #4D44DB;
+            --accent-color: #FF6584;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            color: var(--dark-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 3em;
+            color: var(--primary-color);
+            text-align: center;
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 800px;
+        }
+
+        input, select, button {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"], input[type="date"] {
+            border: 1px solid #ddd;
+        }
+
+        input[type="text"] {
+            width: 200px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        .task-list {
+            width: 90%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .task {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .task:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .task-description {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .task-deadline {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #888;
+        }
+
+        .priority {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-top: 5px;
+            color: white;
+        }
+
+        .low {
+            background-color: var(--success-color);
+        }
+
+        .medium {
+            background-color: var(--warning-color);
+        }
+
+        .high {
+            background-color: var(--danger-color);
+        }
+
+        .task-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-left: 15px;
+        }
+
+        .task-actions button {
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .task-actions button:nth-child(1) {
+            background-color: var(--info-color);
+            color: #fff;
+        }
+
+        .task-actions button:nth-child(2) {
+            background-color: var(--danger-color);
+            color: #fff;
+        }
+
+        .task-actions button:hover {
+            opacity: 0.9;
+        }
+
+        .completed .task-title {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .completed .task {
+            border-left-color: var(--success-color);
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 90%;
+            max-width: 800px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            background-color: var(--danger-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+            max-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        footer {
+            margin-top: auto;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            input[type="text"], input[type="date"], select {
+                width: 100%;
+            }
+
+            .task {
+                flex-direction: column;
+            }
+
+            .task-actions {
+                flex-direction: row;
+                justify-content: flex-end;
+                margin-top: 10px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<h1>Smart To-Do</h1>
+<div class="controls">
+    <input type="text" id="taskTitle" placeholder="Название задачи *" required>
+    <input type="text" id="taskDescription" placeholder="Описание">
+    <input type="date" id="taskDeadline">
+    <select id="priority">
+        <option value="LOW">LOW</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="HIGH">HIGH</option>
+    </select>
+    <button onclick="addTask()">Добавить</button>
+    <input type="text" id="search" placeholder="Поиск по названию" oninput="loadTasks()">
+    <select id="filterPriority" onchange="loadTasks()">
+        <option value="">Все приоритеты</option>
+        <option value="LOW">LOW</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="HIGH">HIGH</option>
+    </select>
+</div>
+
+<div class="stats" id="stats">
+    <span>Всего задач: <span id="totalTasks">0</span></span>
+    <span>Выполнено: <span id="completedTasks">0</span></span>
+    <span>Осталось: <span id="remainingTasks">0</span></span>
+</div>
+
+<div class="task-list" id="taskList"></div>
+
+<footer>by yar</footer>
+
+<script>
+    // Frontend now communicates with backend API at /api/tasks
+    let tasksCache = [];
+
+    function showNotification(message, type = 'error') {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        notification.style.backgroundColor = type === 'error' ? 'var(--danger-color)' : 'var(--success-color)';
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 3000);
+    }
+
+    function updateStats() {
+        const tasks = tasksCache || [];
+        const total = tasks.length;
+        const completed = tasks.filter(task => task.completed).length;
+        const remaining = total - completed;
+
+        document.getElementById('totalTasks').textContent = total;
+        document.getElementById('completedTasks').textContent = completed;
+        document.getElementById('remainingTasks').textContent = remaining;
+    }
+
+    function renderTasks(tasks) {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+
+        if (!tasks || tasks.length === 0) {
+            list.innerHTML = '<div class="task"><div class="task-info">Задачи не найдены</div></div>';
+            updateStats();
+            return;
+        }
+
+        tasks.forEach(task => {
+            const div = document.createElement('div');
+            div.className = 'task' + (task.completed ? ' completed' : '');
+            div.innerHTML = `
+                <div class="task-info">
+                    <span class="task-title">${task.title}</span>
+                    ${task.description ? `<span class="task-description">${task.description}</span>` : ''}
+                    <span class="task-deadline">${task.deadline ? new Date(task.deadline).toLocaleDateString('ru-RU', {day:'2-digit', month:'short'}) : ''}</span>
+                    <span class="priority ${task.priority ? task.priority.toLowerCase() : ''}">${task.priority || ''}</span>
+                </div>
+                <div class="task-actions">
+                    <button onclick="toggleTask(${task.id})">${task.completed ? 'Отменить' : 'Выполнить'}</button>
+                    <button onclick="deleteTask(${task.id})">Удалить</button>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+
+        updateStats();
+    }
+
+    async function loadTasks() {
+        const priorityFilter = document.getElementById('filterPriority').value;
+        const searchQuery = document.getElementById('search').value;
+
+        try {
+            const params = new URLSearchParams();
+            if (priorityFilter) params.append('priority', priorityFilter);
+            if (searchQuery) params.append('search', searchQuery);
+            const url = '/api/tasks' + (params.toString() ? '?' + params.toString() : '');
+
+            const resp = await fetch(url);
+            if (!resp.ok) { showNotification('Ошибка при загрузке задач'); return; }
+            tasksCache = await resp.json();
+            renderTasks(tasksCache);
+        } catch (e) {
+            showNotification('Ошибка при подключении к серверу');
+            console.error(e);
+        }
+    }
+
+    async function addTask() {
+        const title = document.getElementById('taskTitle').value.trim();
+        const description = document.getElementById('taskDescription').value.trim();
+        const deadline = document.getElementById('taskDeadline').value || null;
+        const priority = document.getElementById('priority').value;
+
+        if (!title) {
+            showNotification('Пожалуйста, введите название задачи');
+            document.getElementById('taskTitle').focus();
+            return;
+        }
+
+        const task = { title, description, deadline, completed: false, priority };
+
+        try {
+            const resp = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(task)
+            });
+            if (!resp.ok) { showNotification('Ошибка при добавлении задачи'); return; }
+
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskDeadline').value = '';
+
+            showNotification('Задача успешно добавлена!', 'success');
+            await loadTasks();
+        } catch (e) {
+            showNotification('Ошибка при подключении к серверу');
+            console.error(e);
+        }
+    }
+
+    async function toggleTask(id) {
+        try {
+            const respGet = await fetch(`/api/tasks/${id}`);
+            if (!respGet.ok) { showNotification('Задача не найдена'); return; }
+            const task = await respGet.json();
+            const updated = { ...task, completed: !task.completed };
+
+            const resp = await fetch(`/api/tasks/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updated)
+            });
+            if (!resp.ok) { showNotification('Ошибка при обновлении задачи'); return; }
+            showNotification(updated.completed ? 'Задача выполнена!' : 'Задача возвращена в работу!', 'success');
+            await loadTasks();
+        } catch (e) {
+            showNotification('Ошибка при подключении к серверу');
+            console.error(e);
+        }
+    }
+
+    async function deleteTask(id) {
+        if (!confirm('Вы уверены, что хотите удалить эту задачу?')) return;
+        try {
+            const resp = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+            if (resp.status === 204 || resp.ok) {
+                showNotification('Задача удалена', 'success');
+                await loadTasks();
+            } else {
+                showNotification('Ошибка при удалении задачи');
+            }
+        } catch (e) {
+            showNotification('Ошибка при подключении к серверу');
+            console.error(e);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadTasks();
+        document.getElementById('taskTitle').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+    });
+</script>
+</body>
+</html>
